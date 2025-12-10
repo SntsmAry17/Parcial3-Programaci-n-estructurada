@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TO-DO List para Estudiantes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="src/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1><i class="fas fa-book"></i> TO-DO List para Estudiantes</h1>
+            <p class="subtitle">Organiza tus tareas académicas de manera eficiente</p>
+        </header>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3><i class="fas fa-tasks"></i> Total Tareas</h3>
+                <p class="stat-number" id="total-tasks">0</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-check-circle"></i> Completadas</h3>
+                <p class="stat-number" id="completed-tasks">0</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-clock"></i> Pendientes</h3>
+                <p class="stat-number" id="pending-tasks">0</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-calendar-alt"></i> Próxima Entrega</h3>
+                <p class="stat-number" id="next-deadline">-</p>
+            </div>
+        </div>
+
+        <section class="form-container">
+            <h2><i class="fas fa-plus-circle"></i> Agregar Nueva Tarea</h2>
+            <form id="task-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="materia"><i class="fas fa-book-open"></i> Materia *</label>
+                        <input type="text" id="materia" placeholder="Ej: Matemáticas, Historia, Programación..." required>
+                        <div class="error-message" id="error-materia"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="actividad"><i class="fas fa-tasks"></i> Actividad *</label>
+                        <input type="text" id="actividad" placeholder="Ej: Resolver ejercicios, Leer capítulo 3..." required>
+                        <div class="error-message" id="error-actividad"></div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha"><i class="fas fa-calendar-day"></i> Fecha de Entrega *</label>
+                        <input type="date" id="fecha" required>
+                        <div class="error-message" id="error-fecha"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prioridad"><i class="fas fa-flag"></i> Prioridad</label>
+                        <select id="prioridad">
+                            <option value="baja">Baja</option>
+                            <option value="media" selected>Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="descripcion"><i class="fas fa-align-left"></i> Descripción Adicional (opcional)</label>
+                    <textarea id="descripcion" placeholder="Agrega detalles adicionales sobre la tarea..." rows="3"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" id="agregar-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Tarea
+                    </button>
+                    <button type="button" id="limpiar-btn" class="btn btn-secondary">
+                        <i class="fas fa-broom"></i> Limpiar Formulario
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="filters-container">
+            <h2><i class="fas fa-filter"></i> Filtros y Orden</h2>
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label for="filter-status"><i class="fas fa-filter"></i> Filtrar por Estado:</label>
+                    <select id="filter-status">
+                        <option value="todas">Todas las tareas</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="completada">Completadas</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-priority"><i class="fas fa-flag"></i> Filtrar por Prioridad:</label>
+                    <select id="filter-priority">
+                        <option value="todas">Todas las prioridades</option>
+                        <option value="alta">Alta</option>
+                        <option value="media">Media</option>
+                        <option value="baja">Baja</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="sort-by"><i class="fas fa-sort"></i> Ordenar por:</label>
+                    <select id="sort-by">
+                        <option value="fecha">Fecha de entrega</option>
+                        <option value="prioridad">Prioridad</option>
+                        <option value="materia">Materia</option>
+                        <option value="creacion">Fecha de creación</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="tasks-container">
+            <h2><i class="fas fa-list"></i> Lista de Tareas</h2>
+            <p class="tasks-count" id="tasks-count">No hay tareas registradas</p>
+            
+            <div class="table-container">
+                <table id="tasks-table">
+                    <thead>
+                        <tr>
+                            <th>N.º</th>
+                            <th><i class="fas fa-book"></i> Materia</th>
+                            <th><i class="fas fa-tasks"></i> Actividad</th>
+                            <th><i class="fas fa-calendar"></i> Fecha Entrega</th>
+                            <th><i class="fas fa-flag"></i> Prioridad</th>
+                            <th><i class="fas fa-check-circle"></i> Estado</th>
+                            <th><i class="fas fa-cogs"></i> Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks-list">
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="empty-state" id="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No hay tareas registradas</h3>
+                <p>Comienza agregando una tarea usando el formulario superior.</p>
+            </div>
+        </section>
+
+        <section class="notes-container">
+            <h2><i class="fas fa-info-circle"></i> Información Importante</h2>
+            <div class="notes-content">
+                <div class="note">
+                    <h3><i class="fas fa-check-square"></i> Indicadores de Prioridad</h3>
+                    <ul>
+                        <li><span class="priority-badge alta">Alta</span> - Tareas urgentes con fecha próxima</li>
+                        <li><span class="priority-badge media">Media</span> - Tareas importantes pero no urgentes</li>
+                        <li><span class="priority-badge baja">Baja</span> - Tareas que pueden esperar</li>
+                    </ul>
+                </div>
+                <div class="note">
+                    <h3><i class="fas fa-save"></i> Persistencia de Datos</h3>
+                    <p>Tus tareas se guardan automáticamente en tu navegador, así que no se perderán al cerrar la página.</p>
+                </div>
+                <div class="note">
+                    <h3><i class="fas fa-calendar-check"></i> Validaciones</h3>
+                    <p>El sistema valida que todos los campos requeridos estén completos y que la fecha de entrega no sea pasada.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>TO-DO List para Estudiantes &copy; <span id="current-year"></span> - Aplicación desarrollada por U20251078</p>
+            <div class="footer-info">
+                <p><i class="fas fa-code"></i> Código con persistencia en localStorage</p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Editar Tarea</h2>
+                <button class="close-modal" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-form">
+                    <div class="form-group">
+                        <label for="edit-materia"><i class="fas fa-book-open"></i> Materia *</label>
+                        <input type="text" id="edit-materia" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-actividad"><i class="fas fa-tasks"></i> Actividad *</label>
+                        <input type="text" id="edit-actividad" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-fecha"><i class="fas fa-calendar-day"></i> Fecha de Entrega *</label>
+                            <input type="date" id="edit-fecha" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="edit-prioridad"><i class="fas fa-flag"></i> Prioridad</label>
+                            <select id="edit-prioridad">
+                                <option value="baja">Baja</option>
+                                <option value="media">Media</option>
+                                <option value="alta">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-descripcion"><i class="fas fa-align-left"></i> Descripción Adicional</label>
+                        <textarea id="edit-descripcion" rows="3"></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="edit-id">
+                    
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancel-edit">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/main.js"></script>
+</body>
+</html>
